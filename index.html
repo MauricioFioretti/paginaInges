@@ -2,180 +2,173 @@
 <html lang="es">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English Study Tracker</title>
-  <link rel="stylesheet" href="./estilos.css" />
-  <link rel="icon" href="./img/favicon2.svg?v=2" type="image/svg+xml">
-  <link rel="icon" href="./img/favicon-32.png?v=2" sizes="32x32" type="image/png">
-  <link rel="icon" href="./img/favicon-192.png?v=2" sizes="192x192" type="image/png">
-  <link rel="apple-touch-icon" href="./img/apple-touch-icon.png?v=2">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>English Study Tracker</title>
+    <meta name="description" content="Palabras y frases en inglés para estudiar, con el progreso de cada persona.">
+    <meta name="theme-color" content="#0f1115">
+
+    <link rel="icon" type="image/svg+xml" href="./img/favicon2.svg?v=2">
+    <link rel="apple-touch-icon" href="./img/icono-180.png">
+
+    <!-- El navegador guarda estos archivos unos minutos: subir el número de "v" hace que
+         todos reciban la versión nueva enseguida -->
+    <link rel="stylesheet" href="./css/estilos.css?v=2">
+    <script type="module" src="./js/scripts.js?v=2"></script>
+    <link rel="modulepreload" href="./js/almacen.js">
+    <link rel="modulepreload" href="./js/cambios.js">
+    <link rel="modulepreload" href="./js/conexion.js">
+    <link rel="modulepreload" href="./js/config.js">
+    <link rel="modulepreload" href="./js/items.js">
+    <link rel="modulepreload" href="./js/lista.js">
+    <link rel="modulepreload" href="./js/oauth.js">
+    <link rel="modulepreload" href="./js/pantalla.js">
+    <link rel="modulepreload" href="./js/planilla.js">
+    <link rel="modulepreload" href="./js/sheets.js">
+    <link rel="modulepreload" href="./js/version-anterior.js">
 </head>
 
 <body>
-  <header class="app-header">
-    <div class="title-wrap">
-      <div>
-        <h1>English Study Tracker</h1>
-        <p class="subtitle">Frases, palabras y progreso sincronizado</p>
-      </div>
-      <div class="header-right">
-        <div id="syncPill" class="sync-pill"><span class="sync-dot"></span><span class="sync-text">Cargando…</span>
+    <header>
+        <div>
+            <h1>English Study Tracker</h1>
+            <p class="subtitulo">Frases, palabras y progreso sincronizado</p>
         </div>
-        <div class="header-actions">
-          <button id="btnConnect" type="button" class="btn-primary" data-mode="connect">Conectar</button>
-          <button id="btnRefresh" type="button" class="btn-secondary hidden" title="Reintentar">↻</button>
+
+        <div class="conexion">
+            <div class="sync-pill" id="estado" role="status">
+                <span class="sync-dot"></span>
+                <span id="estado-texto">Cargando…</span>
+            </div>
+            <button type="button" class="btn-connect" id="btn-actualizar">Conectar</button>
+            <p class="cuenta" id="cuenta" hidden>
+                <span id="cuenta-email"></span>
+                <button type="button" class="btn-enlace" id="btn-cuenta">Cambiar cuenta</button>
+            </p>
         </div>
-        <div id="accountPill" class="account-pill hidden"></div>
-      </div>
+    </header>
+
+    <main>
+        <div class="lugar-aviso" id="lugar-aviso">
+            <p class="aviso" id="aviso" role="status" hidden></p>
+        </div>
+
+        <section class="recuadro">
+            <h2>Resumen</h2>
+            <dl class="numeros">
+                <div><dt>Total</dt><dd id="total">0</dd></div>
+                <div><dt>Ya sé</dt><dd id="sabidas">0</dd></div>
+                <div><dt>Pendientes</dt><dd id="pendientes">0</dd></div>
+                <div><dt>Favoritas</dt><dd id="favoritas">0</dd></div>
+            </dl>
+            <label class="avance" for="barra">Avance <strong id="avance">0%</strong></label>
+            <progress id="barra" max="100" value="0"></progress>
+        </section>
+
+        <form class="recuadro" id="filtros" autocomplete="off" onsubmit="return false">
+            <div class="campos">
+                <label>Vista
+                    <select name="vista"><option value="">Todas</option></select>
+                </label>
+                <label>Tema
+                    <select name="tema"><option value="">Todos</option></select>
+                </label>
+                <label>Estado
+                    <select name="estado">
+                        <option value="">Todos</option>
+                        <option value="sabidas">Ya sé</option>
+                        <option value="pendientes">No sé</option>
+                        <option value="favoritas">Favoritas</option>
+                    </select>
+                </label>
+                <label>Mostrar
+                    <select name="modo">
+                        <option value="todo">Inglés + traducción</option>
+                        <option value="ingles">Solo inglés</option>
+                        <option value="traduccion">Solo traducción</option>
+                    </select>
+                </label>
+            </div>
+            <input type="search" name="buscar" aria-label="Buscar" enterkeyhint="search"
+                placeholder="Buscar frase, palabra, traducción, nota…">
+
+            <details>
+                <summary>Más filtros</summary>
+                <div class="campos">
+                    <label>Tipo
+                        <select name="tipo"><option value="">Todos</option></select>
+                    </label>
+                    <label>Nivel
+                        <select name="nivel"><option value="">Todos</option></select>
+                    </label>
+                    <label>Grupo
+                        <select name="grupo"><option value="">Todos</option></select>
+                    </label>
+                    <label>Orden
+                        <select name="orden">
+                            <option value="nivel">Nivel / grupo</option>
+                            <option value="alfabetico">Alfabético</option>
+                            <option value="sabidas">Ya sé primero</option>
+                            <option value="pendientes">No sé primero</option>
+                        </select>
+                    </label>
+                </div>
+            </details>
+        </form>
+
+        <details class="recuadro">
+            <summary>Importar y exportar</summary>
+
+            <form id="form-importar" onsubmit="return false">
+                <label for="listado">Una línea por item, con las columnas separadas por |</label>
+                <p class="columnas">type|level|group_name|view_name|topic|text|translation|notes</p>
+                <textarea id="listado" rows="7" required spellcheck="false" autocapitalize="none"
+                    placeholder="phrase|A1|1|daily|greetings|How are you?|¿Cómo estás?|saludo básico"></textarea>
+                <div class="botones">
+                    <button type="submit" class="btn-principal">Importar listado</button>
+                    <button type="button" id="btn-ejemplo">Cargar ejemplo</button>
+                </div>
+            </form>
+
+            <div class="botones">
+                <button type="button" id="btn-exportar-progreso">Exportar progreso</button>
+                <button type="button" id="btn-exportar-items">Exportar items</button>
+            </div>
+        </details>
+
+        <section class="recuadro">
+            <div class="titulo-lista">
+                <h2>Items de estudio</h2>
+                <span id="cantidad" role="status"></span>
+            </div>
+            <p id="vacio"></p>
+            <div id="lista" data-modo="todo"></div>
+        </section>
+    </main>
+
+    <div id="lugar-cartel" role="status">
+        <div class="cartel" id="cartel" hidden>
+            <span id="cartel-texto"></span>
+            <button type="button" id="cartel-boton"></button>
+        </div>
     </div>
-  </header>
-  <main class="layout">
-    <section class="card top-study-card">
-      <div class="top-study-grid">
-        <section class="top-filters">
-          <div class="toolbar-grid compact-toolbar">
 
-            <div class="field">
-              <label for="viewMode">Vista</label>
-              <select id="viewMode">
-                <option value="phrases">Frases</option>
-                <option value="words">Palabras</option>
-                <option value="all" selected>Todo</option>
-              </select>
+    <!-- Molde de cada item: scripts.js lo copia y lo completa -->
+    <template id="plantilla-item">
+        <article class="item">
+            <div>
+                <p class="etiquetas"></p>
+                <p class="ingles" lang="en"></p>
+                <p class="traduccion"></p>
+                <p class="notas"></p>
             </div>
-
-            <div class="field">
-              <label for="topicFilter">Tema</label>
-              <select id="topicFilter">
-                <option value="">Todos</option>
-              </select>
+            <div class="acciones">
+                <button type="button" class="btn-sabida"></button>
+                <button type="button" class="btn-favorita"></button>
+                <button type="button" class="btn-eliminar">Eliminar</button>
             </div>
-
-            <div class="field desktop-only">
-              <label for="statusFilter">Estado</label>
-              <select id="statusFilter">
-                <option value="">Todos</option>
-                <option value="known">Ya sé</option>
-                <option value="unknown">No sé</option>
-                <option value="starred">Favoritos</option>
-              </select>
-            </div>
-
-            <div class="field desktop-only">
-              <label for="typeFilter">Tipo</label>
-              <select id="typeFilter">
-                <option value="">Todos</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="translationMode">Traducción</label>
-              <select id="translationMode">
-                <option value="both">Inglés + traducción</option>
-                <option value="english">Solo inglés</option>
-                <option value="translation">Solo traducción</option>
-              </select>
-            </div>
-
-
-          </div>
-        </section>
-
-        <section class="top-summary summary-card-inline">
-          <h2>Resumen</h2>
-          <div class="stats-grid compact-stats">
-            <div class="stat-box"><span class="stat-label">Total</span><strong id="statTotal">0</strong></div>
-            <div class="stat-box"><span class="stat-label">Ya sé</span><strong id="statKnown">0</strong></div>
-            <div class="stat-box"><span class="stat-label">Pendientes</span><strong id="statUnknown">0</strong></div>
-            <div class="stat-box"><span class="stat-label">Favoritas</span><strong id="statStarred">0</strong></div>
-          </div>
-          <div class="progress-block">
-            <div class="progress-label-row">
-              <span>Avance</span>
-              <strong id="progressText">0%</strong>
-            </div>
-            <div class="progress-bar">
-              <div id="progressFill" class="progress-fill"></div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <section class="card list-card">
-      <div class="list-header">
-        <h2>Items de estudio</h2>
-        <div id="visibleCount" class="visible-count">0 visibles</div>
-      </div>
-      <div id="studyList" class="study-list"></div>
-    </section>
-
-    <section class="card admin-study-panel" id="adminStudyPanel">
-      <h2>Opciones avanzadas</h2>
-      <p class="helper-text">Filtros avanzados, exportación e importación de listados.</p>
-
-      <div class="advanced-grid">
-        <div class="field">
-          <label for="levelFilter">Nivel</label>
-          <select id="levelFilter">
-            <option value="">Todos</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="groupFilter">Grupo</label>
-          <select id="groupFilter">
-            <option value="">Todos</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="sortMode">Orden</label>
-          <select id="sortMode">
-            <option value="level">Nivel / grupo</option>
-            <option value="alpha">Alfabético</option>
-            <option value="knownFirst">Ya sé primero</option>
-            <option value="unknownFirst">No sé primero</option>
-          </select>
-        </div>
-
-        <div class="field field-grow">
-          <label for="searchInput">Buscar</label>
-          <div class="search-wrap">
-            <input id="searchInput" type="text" placeholder="Buscar frase, palabra, traducción, nota..." />
-            <button id="btnClearSearch" type="button" class="btn-secondary hidden">✕</button>
-          </div>
-        </div>
-
-        <div class="advanced-export-wrap">
-          <label>Exportación</label>
-          <div class="toolbar-actions">
-            <button id="btnExportProgress" type="button" class="btn-secondary">Exportar progreso</button>
-            <button id="btnExportItems" type="button" class="btn-secondary">Exportar items</button>
-          </div>
-        </div>
-      </div>
-
-      <section class="card import-card import-card-bottom">
-        <h2>Importar listado</h2>
-        <p class="helper-text">Formato recomendado: una línea por item con columnas separadas por |</p>
-        <p class="helper-text mono">type|level|group_name|view_name|topic|text|translation|notes</p>
-        <textarea id="bulkInput"
-          placeholder="phrase|A1|1|daily|greetings|How are you?|¿Cómo estás?|saludo básico"></textarea>
-        <div class="import-actions">
-          <button id="btnImportBulk" type="button" class="btn-primary">Importar listado</button>
-          <button id="btnLoadSample" type="button" class="btn-secondary">Cargar ejemplo</button>
-        </div>
-      </section>
-    </section>
-  </main>
-
-  <div id="toastRoot" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="./scripts.js"></script>
+        </article>
+    </template>
 </body>
 
 </html>
